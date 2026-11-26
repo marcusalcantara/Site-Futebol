@@ -208,17 +208,10 @@
         document.getElementById("botoes").innerHTML = botoes;
 
         function mostrar(indice) {
-            for (let i = 0; i < competencias.length; i++) {
-                document.getElementById("botao" + i).className = "competencia-botao";
-            }
-
-            document.getElementById("botao" + indice).className = "competencia-botao ativo";
-
             document.getElementById("painel").innerHTML =
                 "<h4>" + competencias[indice].nome + "</h4>" +
                 "<p>" + competencias[indice].descricao + "</p>";
         }
-
         mostrar(0);
     </script>
 

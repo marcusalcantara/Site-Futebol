@@ -10,9 +10,7 @@ USE quatroLinhas;
 
 CREATE TABLE usuario(
 idUsuario INT primary key auto_increment,
-nome VARCHAR(45),
-email VARCHAR(50),
-senha VARCHAR(50)
+nome VARCHAR(45)
 );	
 
 CREATE TABLE login(
@@ -21,11 +19,6 @@ email VARCHAR(50) NOT NULL UNIQUE,
 senha VARCHAR(50) NOT NULL,
     FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario)
 );
-
-INSERT INTO login (fkUsuario, email, senha)
-SELECT idUsuario, email, senha FROM usuario;
-
-ALTER TABLE usuario DROP COLUMN email, DROP COLUMN senha;
 
 CREATE TABLE quiz(
 idQuiz INT PRIMARY KEY AUTO_INCREMENT,
