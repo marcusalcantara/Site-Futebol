@@ -148,15 +148,14 @@
             }
         }
         const listaDeQuestoes = [
-            // Médias 
 
             {
                 pergunta: "Qual seleção venceu a Copa do Mundo de 2014?",
                 alternativaA: "Argentina",
-                alternativaB: "Alemanha",
-                alternativaC: "Holanda",
+                alternativaB: "Espanha",
+                alternativaC: "Alemanha",
                 alternativaD: "Brasil",
-                alternativaCorreta: "alternativaB"
+                alternativaCorreta: "alternativaC"
             },
 
             {
@@ -189,10 +188,10 @@
             {
                 pergunta: "Qual time venceu a Liga dos Campeões da UEFA em 2005?",
                 alternativaA: "Milan",
-                alternativaB: "Liverpool",
+                alternativaB: "São Paulo",
                 alternativaC: "Barcelona",
-                alternativaD: "Chelsea",
-                alternativaCorreta: "alternativaB"
+                alternativaD: "Liverpool",
+                alternativaCorreta: "alternativaD"
             },
 
             {
@@ -225,19 +224,19 @@
             {
                 pergunta: "Qual país venceu a Copa América de 2019?",
                 alternativaA: "Argentina",
-                alternativaB: "Brasil",
-                alternativaC: "Uruguai",
+                alternativaB: "Uruguai",
+                alternativaC: "Brasil",
                 alternativaD: "Chile",
-                alternativaCorreta: "alternativaB"
+                alternativaCorreta: "alternativaC"
             },
 
             {
                 pergunta: "Em que ano o Maracanã foi inaugurado?",
-                alternativaA: "1950",
+                alternativaA: "1930",
                 alternativaB: "1954",
                 alternativaC: "1940",
-                alternativaD: "1960",
-                alternativaCorreta: "alternativaA"
+                alternativaD: "1950",
+                alternativaCorreta: "alternativaD"
             }
 
         ];
@@ -326,9 +325,9 @@
 
             if (numeroDaQuestaoAtual < quantidadeDeQuestoes - 1) {
                 preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual)
-            } else if (numeroDaQuestaoAtual == quantidadeDeQuestoes - 1) {
-                alert("Atenção... a próxima é a ultima questão!")
-                preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual)
+            // } else if (numeroDaQuestaoAtual == quantidadeDeQuestoes - 1) {
+            //     alert("Atenção... a próxima é a ultima questão!")
+            //     preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual)
             } else {
                 finalizarJogo()
             }
