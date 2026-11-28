@@ -46,7 +46,26 @@ function listarPorUsuario(req, res) {
     }
 }
 
+function kpis(req, res) {
+    var fkUsuario = req.params.fkUsuario;
+
+    if (fkUsuario == undefined) {
+        res.status(400).send("O ID do usuário está undefined!");
+    } else {
+        desempenhoModel.kpisPorUsuario(fkUsuario)
+            .then(function (resultado) {
+                res.status(200).json(resultado);
+            })
+            .catch(function (erro) {
+                console.log(erro);
+                console.log("Houve um erro ao buscar os KPIs:", erro.sqlMessage);
+                res.status(500).json(erro.sqlMessage);
+            });
+    }
+}
+
 module.exports = {
     salvar,
-    listarPorUsuario
+    listarPorUsuario,
+    kpis
 };

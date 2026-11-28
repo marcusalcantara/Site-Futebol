@@ -125,20 +125,17 @@
 
         function carregarDesempenho() {
             const idUsuario = sessionStorage.ID_USUARIO;
-
             if (!idUsuario) {
                 return;
             }
-
-            fetch(`/quiz/${idUsuario}`, { cache: "no-store" })
-                .then(function (resposta) {
-                    if (!resposta.ok) {
-                        throw new Error("Erro ao buscar o desempenho.");
-                    }
-                    return resposta.json();
-                })
-                .then(function (dados) {
-                    renderizarDesempenho(Array.isArray(dados) ? dados : []);
+            Promise.all([
+                fetch(`/quiz/${idUsuario}/kpis`, { cache: "no-store" }).then(function (r) { return r.json(); }),
+                fetch(`/quiz/${idUsuario}`, { cache: "no-store" }).then(function (r) { return r.json(); })
+            ])
+                .then(function (res) {
+                    var kpis = res[0][0];     
+                    var tentativas = res[1];  
+                    renderizarDesempenho(Array.isArray(tentativas) ? tentativas : [], kpis);
                 })
                 .catch(function (erro) {
                     console.error("Erro ao carregar o desempenho:", erro);
@@ -149,7 +146,7 @@
                 });
         }
 
-        function renderizarDesempenho(tentativas) {
+        function renderizarDesempenho(tentativas, k) {
             if (tentativas.length === 0) {
                 exibirEstadoVazio(
                     "Você ainda não jogou o quiz",
@@ -164,21 +161,18 @@
             const pontos = tentativas.map(function (t) { return Number(t.pontuacao) || 0; });
             const totalAcertos = somar(tentativas, "acertos");
             const totalErros = somar(tentativas, "erros");
-            const melhorPontuacao = Math.max.apply(null, pontos);
-            const mediaAcertos = totalAcertos / tentativas.length;
-            const aproveitamento = calcularAproveitamento(totalAcertos, totalErros);
             const ultima = tentativas[tentativas.length - 1];
 
-            document.getElementById("kpiTentativas").innerText = tentativas.length;
-            document.getElementById("kpiMelhor").innerText = melhorPontuacao;
-            document.getElementById("kpiMediaAcertos").innerText = formatarNumero(mediaAcertos);
-            document.getElementById("kpiAproveitamento").innerText = formatarNumero(aproveitamento) + "%";
+            document.getElementById("kpiTentativas").innerText = k.tentativas;
+            document.getElementById("kpiMelhor").innerText = k.melhorPontuacao;
+            document.getElementById("kpiMediaAcertos").innerText = formatarNumero(Number(k.mediaAcertos));
+            document.getElementById("kpiAproveitamento").innerText = formatarNumero(Number(k.aproveitamento)) + "%";
 
             document.getElementById("resumoUltima").innerText = formatarData(ultima.dataTentativa);
             document.getElementById("resumoPontuacaoUltima").innerText = ultima.pontuacao + " / 10";
             document.getElementById("resumoAcertos").innerText = totalAcertos;
             document.getElementById("resumoErros").innerText = totalErros;
-            document.getElementById("resumoAproveitamento").innerText = formatarNumero(aproveitamento) + "%";
+            document.getElementById("resumoAproveitamento").innerText = formatarNumero(Number(k.aproveitamento)) + "%"; 
             document.getElementById("qtdTentativas").innerText = tentativas.length + " tentativa(s)";
 
             plotarGrafico(tentativas, pontos);
