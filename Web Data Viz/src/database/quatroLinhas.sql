@@ -25,7 +25,6 @@ idQuiz INT PRIMARY KEY AUTO_INCREMENT,
 fkUsuario INT, 
 acertos INT NOT NULL,
 erros INT NOT NULL,
-pontuacao INT NOT NULL,
 dataTentativa DATETIME DEFAULT CURRENT_TIMESTAMP,
 FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario)
 );
@@ -36,7 +35,6 @@ SELECT
     fkUsuario,
     acertos,
     erros,
-    pontuacao,
     dataTentativa,
 	ROUND(acertos / NULLIF(acertos + erros, 0) * 100, 1) AS aproveitamento
 FROM quiz;

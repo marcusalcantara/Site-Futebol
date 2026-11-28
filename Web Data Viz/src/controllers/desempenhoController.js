@@ -4,7 +4,6 @@ function salvar(req, res) {
     var fkUsuario = req.body.fkUsuario;
     var acertos = req.body.acertos;
     var erros = req.body.erros;
-    var pontuacao = req.body.pontuacao;
 
     if (fkUsuario == undefined) {
         res.status(400).send("O ID do usuário está undefined!");
@@ -12,11 +11,9 @@ function salvar(req, res) {
         res.status(400).send("A quantidade de acertos está undefined!");
     } else if (erros == undefined) {
         res.status(400).send("A quantidade de erros está undefined!");
-    } else if (pontuacao == undefined) {
-        res.status(400).send("A pontuação está undefined!");
     } else {
 
-        desempenhoModel.salvar(fkUsuario, acertos, erros, pontuacao)
+        desempenhoModel.salvar(fkUsuario, acertos, erros)
             .then(function (resultado) {
                 res.status(201).json(resultado);
             })

@@ -57,8 +57,8 @@
                     <strong id="kpiTentativas">0</strong>
                 </div>
                 <div class="dash-kpi destaque">
-                    <span>Melhor pontuação</span>
-                    <strong id="kpiMelhor">0</strong>
+                    <span>Máximo de acertos</span>
+                    <strong id="kpiMaxAcertos">0</strong>
                     <small>de 10 questões</small>
                 </div>
                 <div class="dash-kpi">
@@ -74,11 +74,11 @@
             <section class="dash-grid">
                 <div class="dash-card">
                     <div class="dash-card-head">
-                        <h2>Evolução da pontuação</h2>
+                        <h2>Evolução dos acertos</h2>
                         <span>Tentativa a tentativa</span>
                     </div>
                     <div class="dash-chart">
-                        <canvas id="graficoPontuacao"></canvas>
+                        <canvas id="graficoAcertos"></canvas>
                     </div>
                 </div>
 
@@ -88,10 +88,8 @@
                     </div>
                     <ul>
                         <li><span>Última tentativa</span><strong id="resumoUltima">--</strong></li>
-                        <li><span>Pontuação da última</span><strong id="resumoPontuacaoUltima">--</strong></li>
                         <li><span>Total de acertos</span><strong id="resumoAcertos">0</strong></li>
                         <li><span>Total de erros</span><strong id="resumoErros">0</strong></li>
-                        <li><span>Aproveitamento geral</span><strong id="resumoAproveitamento">0%</strong></li>
                     </ul>
                 </div>
             </section>
@@ -109,7 +107,6 @@
                                 <th>Data</th>
                                 <th>Acertos</th>
                                 <th>Erros</th>
-                                <th>Pontuação</th>
                                 <th>Aproveitamento</th>
                             </tr>
                         </thead>
@@ -121,7 +118,7 @@
     </main>
 
     <script>
-        let graficoPontuacao = null;
+        let graficoAcertos = null;
 
         function carregarDesempenho() {
             const idUsuario = sessionStorage.ID_USUARIO;
@@ -158,24 +155,20 @@
             document.getElementById("estadoVazio").style.display = "none";
             document.getElementById("dashConteudo").style.display = "block";
 
-            const pontos = tentativas.map(function (t) { return Number(t.pontuacao) || 0; });
-            const totalAcertos = somar(tentativas, "acertos");
-            const totalErros = somar(tentativas, "erros");
+            const acertosSerie = tentativas.map(function (t) { return Number(t.acertos) || 0; });
             const ultima = tentativas[tentativas.length - 1];
 
             document.getElementById("kpiTentativas").innerText = k.tentativas;
-            document.getElementById("kpiMelhor").innerText = k.melhorPontuacao;
+            document.getElementById("kpiMaxAcertos").innerText = k.maxAcertos;
             document.getElementById("kpiMediaAcertos").innerText = formatarNumero(Number(k.mediaAcertos));
             document.getElementById("kpiAproveitamento").innerText = formatarNumero(Number(k.aproveitamento)) + "%";
 
             document.getElementById("resumoUltima").innerText = formatarData(ultima.dataTentativa);
-            document.getElementById("resumoPontuacaoUltima").innerText = ultima.pontuacao + " / 10";
-            document.getElementById("resumoAcertos").innerText = totalAcertos;
-            document.getElementById("resumoErros").innerText = totalErros;
-            document.getElementById("resumoAproveitamento").innerText = formatarNumero(Number(k.aproveitamento)) + "%"; 
-            document.getElementById("qtdTentativas").innerText = tentativas.length + " tentativa(s)";
+            document.getElementById("resumoAcertos").innerText = k.totalAcertos;
+            document.getElementById("resumoErros").innerText = k.totalErros;
+            document.getElementById("qtdTentativas").innerText = k.tentativas + " tentativa(s)";
 
-            plotarGrafico(tentativas, pontos);
+            plotarGrafico(tentativas, acertosSerie);
             preencherHistorico(tentativas);
         }
 
@@ -187,22 +180,22 @@
             vazio.querySelector("p").innerText = texto;
         }
 
-        function plotarGrafico(tentativas, pontos) {
+        function plotarGrafico(tentativas, acertos) {
             const labels = tentativas.map(function (t, indice) {
                 return "Tentativa " + (indice + 1);
             });
 
-            if (graficoPontuacao) {
-                graficoPontuacao.destroy();
+            if (graficoAcertos) {
+                graficoAcertos.destroy();
             }
 
-            graficoPontuacao = new Chart(document.getElementById("graficoPontuacao"), {
-                type: "line",
+            graficoAcertos = new Chart(document.getElementById("graficoAcertos"), {
+                type: "bar",
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: "Pontuação",
-                        data: pontos,
+                        label: "Acertos",
+                        data: acertos,
                         borderColor: "#03da59",
                         backgroundColor: "rgba(3, 218, 89, 0.12)",
                         pointBackgroundColor: "#03da59",
@@ -247,10 +240,7 @@
             tbody.innerHTML = "";
 
             tentativas.slice().reverse().forEach(function (tentativa, indice) {
-                const aproveitamento = calcularAproveitamento(
-                    Number(tentativa.acertos) || 0,
-                    Number(tentativa.erros) || 0
-                );
+                const aproveitamento = Number(tentativa.aproveitamento) || 0;
                 const classe = classeAproveitamento(aproveitamento);
                 const numero = tentativas.length - indice;
 
@@ -260,22 +250,10 @@
                         <td>${formatarData(tentativa.dataTentativa)}</td>
                         <td>${tentativa.acertos}</td>
                         <td>${tentativa.erros}</td>
-                        <td class="num">${tentativa.pontuacao}</td>
                         <td><span class="dash-badge ${classe}">${formatarNumero(aproveitamento)}%</span></td>
                     </tr>
                 `;
             });
-        }
-
-        function somar(lista, campo) {
-            return lista.reduce(function (total, item) {
-                return total + (Number(item[campo]) || 0);
-            }, 0);
-        }
-
-        function calcularAproveitamento(acertos, erros) {
-            const total = acertos + erros;
-            return total > 0 ? (acertos / total) * 100 : 0;
         }
 
         function classeAproveitamento(aproveitamento) {
